@@ -22,7 +22,6 @@
 * [[Стили текста|text-styles]]
 * [[Система частиц|particles]]
 * [[Пост-эффекты|libgfx-posteffects]]
-* [[Погода|libgfx-weather]]
 * [[Аудио|audio]]
 
 ---
