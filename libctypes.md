@@ -17,12 +17,14 @@
 Примеры использования:
 
 ```lua
-local x = ctypes.uint64(1234)
-print(x) --> 1234ULL (cdata)
-local y = ctypes.uint64("18446744073709551615")
-print(y) --> 18446744073709551615ULL (cdata)
-print(x + y) --> 1233ULL
+local x = ctypes.uint32(1234)
+print(x) --> 1234
+local y = ctypes.uint8(300)
+print(y) --> 44 (автоматическая обрезка по модулю 256)
 
-local z = tonumber(x)
-print(z) --> 1234 (number)
+local signed = ctypes.int16(40000)
+print(signed) --> -25536
 ```
+
+> [!NOTE]
+> В Luau функции `ctypes` возвращают стандартные числовые значения (`number`), нормализованные и приведённые к границам соответствующего C-типа без необходимости боксинга в FFI `cdata`.

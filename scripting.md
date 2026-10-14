@@ -1,67 +1,111 @@
-# Скриптинг
+# Скриптинг в Zilda Engine
 
-В качестве языка сценариев используется LuaJIT
+В качестве языка сценариев движок использует **Luau 0.742** с включенным JIT-компилятором (CodeGen).
 
-Подразделы:
+Luau — это быстрый, строго типизированный язык сценариев, созданный на базе Lua 5.1/5.2 и оптимизированный для высокой частоты кадров в игровых движках.
+
+---
+
+### Ключевые возможности и особенности Luau
+
+1. **JIT CodeGen**:
+   - Встроенная генерация машинного кода x86_64 для математических вычислений, циклов и вызовов функций.
+   - Полное 64-битное адресное пространство (нет устаревшего лимита LuaJIT в 2 ГБ памяти).
+
+2. **Статическая и постепенная типизация**:
+   - Режимы проверки типов задаются директивой в первой строке файла:
+     - `--!strict` — строгая проверка типов всех переменных и сигнатур функций.
+     - `--!nonstrict` — базовый вывод типов для очевидных мест (по умолчанию).
+     - `--!nocheck` — отключение проверки типов.
+   - Определение псевдонимов типов:
+     ```lua
+     type Vector3 = { x: number, y: number, z: number }
+     type Transform = { position: Vector3, rotation: number }
+     ```
+
+3. **Нативные буферы (`buffer`)**:
+   - Встроенный тип `buffer` для прямого, высокоскоростного манипулирования байтами без промежуточных таблиц:
+     - `buffer.create(size)`, `buffer.len(b)`
+     - `buffer.readu8`, `buffer.readi8`, `buffer.readu16`, `buffer.readi32`, `buffer.readf32`, `buffer.readf64`
+     - `buffer.writeu8`, `buffer.writei8`, `buffer.writeu16`, `buffer.writei32`, `buffer.writef32`, `buffer.writef64`
+     - `buffer.copy(target, targetOffset, source, sourceOffset, count)`
+     - `buffer.tostring(b)`, `buffer.fromstring(str)`
+
+4. **Современные синтаксические расширения**:
+   - Операторы составного присваивания: `+=`, `-=`, `*=`, `/=`, `%=`, `^=`, `..=`.
+   - Оператор `continue` для пропуска текущей итерации в циклах `while` и `for`.
+   - Тернарные выражения `if-then-else`:
+     ```lua
+     local title = if is_admin then "Администратор" else "Игрок"
+     ```
+
+5. **Поколенческий сборщик мусора (GC)**:
+   - Непрерывный сборщик мусора с минимальными паузами, предотвращающий просадки FPS и лаги кадров при активном создании временных объектов.
+
+6. **Отличия от классического Lua / LuaJIT**:
+   - Отсутствует оператор `goto`.
+   - Отсутствует библиотека `ffi` (работа с бинарными структурами и памятью выполняется через нативные `buffer` и движковые API).
+
+---
+
+## Подразделы Wiki
+
 - [События движка](scripting/events.md)
 - [Пользовательский ввод](scripting/user-input.md)
 - [Файловая система и сериализация](scripting/filesystem.md)
 - [Свойства и методы UI элементов](scripting/ui.md)
 - [Сущности и компоненты](scripting/ecs.md)
-- [Библиотеки](#)
-    - [animation](scripting/builtins/libanimation.md)
-    - [app](scripting/builtins/libapp.md)
-    - [assets](scripting/builtins/libassets.md)
-    - [base64](scripting/builtins/libbase64.md)
-    - [bjson, json, toml, yaml](scripting/filesystem.md)
-    - [block](scripting/builtins/libblock.md)
-    - [byteutil](scripting/builtins/libbyteutil.md)
-    - [crypto](scripting/builtins/libcrypto.md)
-    - [cameras](scripting/builtins/libcameras.md)
-    - [ctypes](scripting/builtins/libctypes.md)
-    - [entities](scripting/builtins/libentities.md)
-    - [file](scripting/builtins/libfile.md)
-    - [gfx.blockwraps](scripting/builtins/libgfx-blockwraps.md)
-    - [gfx.particles](particles.md#библиотека-gfxparticles)
-    - [gfx.posteffects](scripting/builtins/libgfx-posteffects.md)
-    - [gfx.skeletons](scripting/builtins/libgfx-skeletons.md)
-    - [gfx.text3d](3d-text.md#библиотека-gfxtext3d)
-    - [gfx.weather](scripting/builtins/libgfx-weather.md)
-    - [gui](scripting/builtins/libgui.md)
-    - [hud](scripting/builtins/libhud.md)
-    - [input](scripting/builtins/libinput.md)
-    - [inventory](scripting/builtins/libinventory.md)
-    - [item](scripting/builtins/libitem.md)
-    - [mat4](scripting/builtins/libmat4.md)
-    - [network](scripting/builtins/libnetwork.md)
-    - [pack](scripting/builtins/libpack.md)
-    - [pathfinding](scripting/builtins/libpathfinding.md)
-    - [player](scripting/builtins/libplayer.md)
-    - [quat](scripting/builtins/libquat.md)
-    - [random](scripting/builtins/librandom.md)
-    - [rules](scripting/builtins/librules.md)
-    - [session](scripting/builtins/libsession.md)
-    - [time](scripting/builtins/libtime.md)
-    - [utf8](scripting/builtins/libutf8.md)
-    - [vec2, vec3, vec4](scripting/builtins/libvecn.md)
-    - [world](scripting/builtins/libworld.md)
+- [Библиотеки движка](#)
+    - [animation](libanimation.md)
+    - [app](libapp.md)
+    - [assets](libassets.md)
+    - [base64](libbase64.md)
+    - [block](libblock.md)
+    - [byteutil](libbyteutil.md)
+    - [crypto](libcrypto.md)
+    - [cameras](libcameras.md)
+    - [ctypes](libctypes.md)
+    - [entities](libentities.md)
+    - [file](libfile.md)
+    - [gfx.blockwraps](libgfx-blockwraps.md)
+    - [gfx.particles](particles.md)
+    - [gfx.posteffects](libgfx-posteffects.md)
+    - [gfx.skeletons](libgfx-skeletons.md)
+    - [gui](libgui.md)
+    - [hud](libhud.md)
+    - [input](libinput.md)
+    - [inventory](libinventory.md)
+    - [item](libitem.md)
+    - [mat4](libmat4.md)
+    - [network](libnetwork.md)
+    - [pack](libpack.md)
+    - [pathfinding](libpathfinding.md)
+    - [player](libplayer.md)
+    - [quat](libquat.md)
+    - [random](librandom.md)
+    - [rules](librules.md)
+    - [session](libsession.md)
+    - [shader](libshader.md)
+    - [time](libtime.md)
+    - [utf8](libutf8.md)
+    - [vec2, vec3, vec4](libvecn.md)
+    - [world](libworld.md)
 - [Расширения стандартных библиотек](scripting/extensions.md)
-- [Модуль core:bit_converter](scripting/modules/core_bit_converter.md)
-- [Модуль core:data_buffer](scripting/modules/core_data_buffer.md)
-- [Модули core:vector2, core:vector3](scripting/modules/core_vector2_vector3.md)
-- [Встроенные компоненты сущностей](scripting/core_components.md)
 
-## Аннотации типов данных
+---
 
-В документации к Lua библиотекам используются аннотации типов,
-не являющиеся частью синтаксиса Lua.
+## Типы данных
 
-- vector - массив из трех или четырех чисел
-- vec2 - массив из двух чисел
-- vec3 - массив из трех чисел
-- vec4 - массив из четырех чисел
-- quat - массив из четырех чисел - кватернион
-- matrix - массив из 16 чисел - матрица
+В коде на Luau вы можете использовать встроенную систему типов (`--!strict`). В документации API приняты следующие обозначения:
+
+- `buffer` — нативный бинарный буфер Luau
+- `Bytearray` — объект-обёртка над `buffer` для совместимости и динамического изменения размера
+- `vec2` — массив или таблица из двух чисел `{x, y}`
+- `vec3` — массив или таблица из трех чисел `{x, y, z}`
+- `vec4` — массив или таблица из четырех чисел `{x, y, z, w}`
+- `quat` — кватернион ориентации из 4 чисел
+- `mat4` — матрица трансформации 4x4 (16 чисел)
+- `entityid` / `playerid` — целочисленные дескрипторы сущностей и игроков
 
 ## Пространства имён
 
