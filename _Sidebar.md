@@ -36,6 +36,7 @@
 * [[Ввод (libinput)|libinput]]
 * [[Камеры (libcameras)|libcameras]]
 * [[Время (libtime)|libtime]]
+* [[Эмодзи (libemojis)|libemojis]]
 * [[Консоль|console]]
 
 ---
